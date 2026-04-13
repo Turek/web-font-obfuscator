@@ -2,6 +2,10 @@
 
 A standalone Python CLI tool that scrambles a font's character map (cmap) for web-based text obfuscation. By remapping glyphs to random ASCII codepoints, the DOM contains garbage characters while the browser renders the intended text—effectively defeating automated scrapers and email harvesters.
 
+![Web Font Obfuscation Concept Diagram](images/sample.png)
+
+This diagram effectively demonstrates that bots get garbage data while human accessibility is maintained.
+
 ## Features
 
 * **Cmap Scrambling**: Maps sensitive strings to randomized character codes at the font level.
