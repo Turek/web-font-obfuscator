@@ -1,15 +1,21 @@
 import random
 from fontTools.ttLib import TTFont
 
-def create_obfuscated_font(input_font, output_font, secret_text):
+def scramble_multiple(input_font, output_font, data_dict):
+    # TTFont natively supports opening .woff2 files
     font = TTFont(input_font)
     
-    unique_chars = list(set(secret_text))
+    # Combine all strings to find every unique character needed
+    combined_text = "".join(data_dict.values())
+    unique_chars = list(set(combined_text))
     
-    # Generate replacements using printable ASCII characters, excluding the ones in the email
-    available_replacements = [chr(i) for i in range(33, 127) if chr(i) not in unique_chars]
+    # Use Extended Latin characters to ensure a large enough replacement pool
+    available_replacements = [chr(i) for i in range(161, 500) if chr(i) not in unique_chars]
     random.shuffle(available_replacements)
     
+    if len(unique_chars) > len(available_replacements):
+        raise ValueError("Too many unique characters for the current replacement pool.")
+        
     replacement_map = {char: available_replacements[i] for i, char in enumerate(unique_chars)}
 
     # Modify the character-to-glyph mapping tables
@@ -28,18 +34,28 @@ def create_obfuscated_font(input_font, output_font, secret_text):
                     
             table.cmap = new_cmap
 
+    # Ensure output is also compressed as WOFF2
+    font.flavor = "woff2"
     font.save(output_font)
 
-    # Generate the string to insert into HTML
-    obfuscated_string = "".join([replacement_map[c] for c in secret_text])
+    print(f"Generated: {output_font}\n")
+    print("Add these to your HTML:\n")
     
-    print(f"Generated: {output_font}")
-    print(f"Put this in your HTML: {obfuscated_string}")
+    for key, text in data_dict.items():
+        obfuscated = "".join([replacement_map[c] for c in text])
+        print(f"")
+        print(f'<span class="secure-text">{obfuscated}</span>\n')
 
-# Configuration
-input_file = "Inter-Regular.ttf" 
-output_file = "Inter-Secure.ttf"
-email = "contact@yourdomain.com"
+# Configuration - Now using WOFF2 for both input and output
+input_file = "Inter-Regular.woff2" 
+output_file = "Inter-Secure.woff2"
 
-create_obfuscated_font(input_file, output_file, email)
+# Add your required fields here
+secure_data = {
+    "name": "Jane Doe",
+    "email": "contact@yourdomain.com",
+    "address": "123 Secure Ave, Tech City, 90210"
+}
+
+scramble_multiple(input_file, output_file, secure_data)
 

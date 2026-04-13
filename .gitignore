@@ -1,3 +1,4 @@
 # Ignore font files.
 *.ttf
+*.woff2
 
